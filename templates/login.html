@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% set public_layout = true %}
+{% block title %}Login{% endblock %}
+
+{% block public_content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="brand-center">
+      <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="EMPATHIX Logo">
+      <h1>Welcome Back</h1>
+      <p class="form-hint">Sign in to access your dashboard, saved history, and trusted contacts.</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('login') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="form-group">
+        <label for="login-email">Email Address</label>
+        <input type="email" id="login-email" name="email" value="{{ email or '' }}" required autocomplete="email" placeholder="you@example.com">
+      </div>
+
+      <div class="form-group">
+        <label for="login-password">Password</label>
+        <div class="password-wrap">
+          <input type="password" id="login-password" name="password" required autocomplete="current-password" placeholder="Enter your password">
+          <button type="button" class="password-toggle" data-toggle-password="login-password" aria-label="Show password" aria-pressed="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-lg btn-primary" style="width:100%;margin-top:0.4rem;">Sign In</button>
+    </form>
+
+    <p style="text-align:center;margin-top:1.25rem;margin-bottom:0;" class="form-hint">
+      New to EMPATHIX? <a href="{{ url_for('register') }}"><strong>Create an account</strong></a>
+    </p>
+  </div>
+</div>
+{% endblock %}

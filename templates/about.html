@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% set active_page = 'about' %}
+{% block title %}About Project{% endblock %}
+{% block page_label %}About EMPATHIX{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Academic CSE Project</span>
+    <h1>About EMPATHIX</h1>
+    <p>AI-Powered Inclusive Assistance System for People with Hearing, Speech, and Visual Disabilities.</p>
+  </div>
+</div>
+
+<section class="card spacer-bottom">
+  <h2 class="card-title">System Architecture</h2>
+  <div class="arch-flow spacer-top" aria-label="EMPATHIX data flow">
+    <div class="arch-node">
+      <strong>Frontend UI</strong>
+      <div class="form-hint">HTML5 · CSS3 · JS<br>Webcam / Mic / Accessibility</div>
+    </div>
+    <span class="arch-arrow" aria-hidden="true">→</span>
+    <div class="arch-node">
+      <strong>Flask Backend</strong>
+      <div class="form-hint">Auth · CSRF · Validation<br>REST APIs</div>
+    </div>
+    <span class="arch-arrow" aria-hidden="true">→</span>
+    <div class="arch-node">
+      <strong>AI Modules</strong>
+      <div class="form-hint">MediaPipe Hands · EfficientDet<br>OpenCV · Web Speech / gTTS</div>
+    </div>
+    <span class="arch-arrow" aria-hidden="true">→</span>
+    <div class="arch-node">
+      <strong>SQLite Database</strong>
+      <div class="form-hint">Users · Settings · History<br>Trusted Contacts &amp; Alerts</div>
+    </div>
+  </div>
+</section>
+
+<div class="grid grid-2 spacer-bottom">
+  <section class="card">
+    <h2 class="card-title">Technology Stack</h2>
+    <ul style="margin:0.75rem 0 0;padding-left:1.25rem;color:var(--text-secondary);">
+      <li><strong>Frontend:</strong> Semantic HTML5, Responsive CSS3, Vanilla JavaScript, ARIA Accessibility</li>
+      <li><strong>Backend:</strong> Python 3.11 &amp; Flask with Werkzeug password hashing &amp; CSRF protection</li>
+      <li><strong>Computer Vision:</strong> OpenCV &amp; Google MediaPipe Tasks (HandLandmarker &amp; ObjectDetector)</li>
+      <li><strong>Speech APIs:</strong> Web Speech API (TTS &amp; Recognition) + optional gTTS MP3 backend for Tamil</li>
+      <li><strong>Database:</strong> SQLite with parameterized queries</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">Privacy &amp; Ethics</h2>
+    <ul style="margin:0.75rem 0 0;padding-left:1.25rem;color:var(--text-secondary);">
+      <li>Webcam and microphone are activated <strong>only</strong> after user click &amp; browser permission.</li>
+      <li>Passwords are stored strictly as salted cryptographic hashes—never plaintext.</li>
+      <li>Camera frames are processed in memory and are <strong>not</strong> saved to disk.</li>
+      <li>Emergency alerts <strong>never</strong> send automatically and always require confirmation.</li>
+      <li>Optional SMTP credentials are loaded via environment variables (<code>.env</code>), never hardcoded.</li>
+    </ul>
+  </section>
+</div>
+
+<section class="card">
+  <h2 class="card-title">Honest AI Scope &amp; Future Dataset Requirements</h2>
+  <div class="table-wrap spacer-top">
+    <table>
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th>Current Working Implementation</th>
+          <th>What Requires Future Training / Gateways</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Sign Language Recognition</strong></td>
+          <td>Real MediaPipe 21-point hand landmark detection + geometric rules for a starter vocabulary of static gestures.</td>
+          <td>Full sign language translation (ISL/ASL sentences, dynamic motion, facial cues) requires large labeled video datasets and sequence models (LSTM/Transformer).</td>
+        </tr>
+        <tr>
+          <td><strong>Object Detection</strong></td>
+          <td>Real pretrained <code>efficientdet_lite0.tflite</code> model detecting 80 everyday COCO object classes.</td>
+          <td>Indoor obstacle distance estimation and safe-navigation assurance would require depth sensors (LiDAR/stereo) and custom safety validation.</td>
+        </tr>
+        <tr>
+          <td><strong>Text to Speech</strong></td>
+          <td>Web Speech API (offline) + optional Flask gTTS MP3 fallback (supports Tamil &amp; English when online).</td>
+          <td>High-naturalness offline neural Tamil TTS requires bundling dedicated local neural TTS models.</td>
+        </tr>
+        <tr>
+          <td><strong>Emergency Help</strong></td>
+          <td>Trusted contact CRUD, confirmation modal, SQLite alert log, optional SMTP email, and direct mailto/sms/tel links.</td>
+          <td>Automatic background SMS delivery requires a paid third-party SMS gateway API (e.g., Twilio/MSG91).</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

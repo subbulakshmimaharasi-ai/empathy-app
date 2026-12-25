@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% set active_page = 'emergency' %}
+{% block title %}Emergency Help{% endblock %}
+{% block page_label %}Emergency Help{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow" style="background:var(--danger-soft);color:var(--danger-dark);">Trusted Contact Safety</span>
+    <h1>Emergency Help</h1>
+    <p>Prepare and send an emergency message to a trusted contact. Messages are <strong>never</strong> sent automatically and always ask for confirmation.</p>
+  </div>
+</div>
+
+{% if smtp_configured %}
+  <div class="alert alert-success" role="status">
+    <div>
+      <strong>SMTP Email Configured:</strong> Confirmed alerts can be emailed directly to contacts with an email address.
+    </div>
+  </div>
+{% else %}
+  <div class="alert alert-warning" role="status">
+    <div>
+      <strong>Honest Delivery Notice:</strong> External SMTP/SMS credentials are not configured on this server.
+      Alerts will be saved honestly in your local SQLite history, and you will get one-click <strong>Email, SMS, and Call</strong> buttons to send them directly from your own device.
+      See <code>.env.example</code> to enable real SMTP email delivery.
+    </div>
+  </div>
+{% endif %}
+
+<div id="emg-result-banner" style="display:none;"></div>
+
+<div class="grid grid-asymmetric">
+  <!-- Compose Emergency Alert -->
+  <section class="card" style="border-color:#fecaca;">
+    <h2 class="card-title" style="color:var(--danger-dark);">Send Emergency Alert</h2>
+    <p class="form-hint">You will review the recipient and message in a confirmation popup before anything is logged or sent.</p>
+
+    <div class="form-group spacer-top">
+      <label for="emg-contact-select">Choose Trusted Contact</label>
+      <select id="emg-contact-select">
+        {% if contacts %}
+          {% for c in contacts %}
+            <option value="{{ c.id }}" data-name="{{ c.name }}" data-dest="{{ c.email or c.phone }}">
+              {{ c.name }} ({{ c.relationship }}) — {{ c.email or c.phone }}
+            </option>
+          {% endfor %}
+        {% else %}
+          <option value="">No trusted contacts added yet</option>
+        {% endif %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="emg-message">Emergency Message</label>
+      <textarea id="emg-message">Hello, I need help right now. Please contact me as soon as possible.</textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="emg-location">Location (Optional)</label>
+      <div class="row-wrap">
+        <input type="text" id="emg-location" placeholder="Enter location or click Include Location" style="flex:1;min-width:200px;">
+        <button type="button" class="btn btn-secondary" id="emg-location-btn">Include Location</button>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-danger sos-big-btn spacer-top" id="emg-trigger-btn">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Emergency Help (Ask Confirmation First)
+    </button>
+  </section>
+
+  <!-- Trusted Contacts CRUD -->
+  <section class="card">
+    <h2 class="card-title">Trusted Contacts</h2>
+    <form method="POST" action="{{ url_for('add_contact') }}" id="emg-contact-form" class="spacer-top">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label for="contact-name">Name</label>
+          <input type="text" id="contact-name" name="name" required placeholder="e.g., Amma / Rahul">
+        </div>
+        <div class="form-group">
+          <label for="contact-rel">Relationship</label>
+          <input type="text" id="contact-rel" name="relationship" placeholder="Family / Friend / Caregiver">
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label for="contact-phone">Phone Number</label>
+          <input type="tel" id="contact-phone" name="phone" placeholder="+91 98765 43210">
+        </div>
+        <div class="form-group">
+          <label for="contact-email">Email Address</label>
+          <input type="email" id="contact-email" name="email" placeholder="contact@example.com">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">Add Trusted Contact</button>
+    </form>
+
+    <div class="stack spacer-top">
+      {% if contacts %}
+        {% for c in contacts %}
+          <div class="history-item">
+            <div>
+              <strong>{{ c.name }}</strong> <span class="badge badge-blue">{{ c.relationship }}</span>
+              <div class="form-hint">
+                {% if c.phone %}Phone: {{ c.phone }}{% endif %}
+                {% if c.phone and c.email %} · {% endif %}
+                {% if c.email %}Email: {{ c.email }}{% endif %}
+              </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-ghost" data-delete-contact="{{ c.id }}" aria-label="Remove {{ c.name }}">Remove</button>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="form-hint">Add at least one trusted contact to enable emergency alerts.</p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+
+<!-- Alert History -->
+<section class="card spacer-top">
+  <h2 class="card-title">Emergency Alert History</h2>
+  <div class="table-wrap spacer-top">
+    <table>
+      <thead>
+        <tr>
+          <th>Date &amp; Time (UTC)</th>
+          <th>Contact</th>
+          <th>Message</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="emg-history-body">
+        {% if alerts %}
+          {% for a in alerts %}
+            <tr>
+              <td>{{ a.created_at }}</td>
+              <td><strong>{{ a.contact_name }}</strong></td>
+              <td>{{ a.message }}</td>
+              <td>
+                {% if a.status == 'sent_email' %}
+                  <span class="badge badge-green">Email Sent</span>
+                {% else %}
+                  <span class="badge badge-amber">Logged Locally (Not Sent)</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr class="empty-row">
+            <td colspan="4" style="text-align:center;color:var(--text-muted);">No emergency alerts recorded yet.</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Mandatory Confirmation Modal -->
+<div class="modal-backdrop" id="emg-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="emg-confirm-title" aria-hidden="true">
+  <div class="modal-dialog">
+    <h2 id="emg-confirm-title" style="color:var(--danger-dark);">Confirm Emergency Alert</h2>
+    <p>Please verify these details before proceeding. Nothing has been sent yet.</p>
+    <div class="card" style="background:var(--surface-soft);padding:1rem;margin-bottom:1.1rem;" id="emg-confirm-summary"></div>
+    <div class="row-wrap" style="justify-content:flex-end;">
+      <button type="button" class="btn btn-secondary" data-close-modal="emg-confirm-modal">Cancel</button>
+      <button type="button" class="btn btn-danger" id="emg-confirm-send-btn">Confirm &amp; Send Alert</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/emergency.js') }}"></script>
+{% endblock %}

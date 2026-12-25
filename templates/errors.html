@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% set public_layout = true %}
+{% block title %}Error {{ code }}{% endblock %}
+
+{% block public_content %}
+<div class="auth-wrapper">
+  <div class="auth-card" style="text-align:center;">
+    <span class="badge badge-blue" style="margin-bottom:0.75rem;">HTTP {{ code }}</span>
+    <h1>{{ title }}</h1>
+    <p>{{ message }}</p>
+    <div class="row-wrap" style="justify-content:center;margin-top:1.25rem;">
+      <a href="{{ url_for('dashboard') if current_user else url_for('welcome') }}" class="btn btn-primary">Return Home</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

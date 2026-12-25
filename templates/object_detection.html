@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% set active_page = 'objects' %}
+{% block title %}AI Object Detection{% endblock %}
+{% block page_label %}AI Object Detection{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Pretrained EfficientDet-Lite0</span>
+    <h1>AI Object Detection</h1>
+    <p>Detect common everyday objects using your webcam or an uploaded photo, with confidence scores and spoken descriptions.</p>
+  </div>
+</div>
+
+<div class="alert alert-warning" role="alert">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+  <div>
+    <strong>Safety Disclaimer:</strong> AI object detection can miss obstacles, misclassify items, or perform poorly in low light.
+    It does <strong>not</strong> guarantee safe navigation and must never replace mobility aids such as a white cane or guide dog.
+  </div>
+</div>
+
+<div class="grid grid-asymmetric">
+  <section class="card">
+    <div class="card-header">
+      <div class="tab-bar" role="tablist" aria-label="Detection source">
+        <button type="button" class="tab-btn active" role="tab" data-obj-tab="webcam" aria-selected="true">Live Webcam</button>
+        <button type="button" class="tab-btn" role="tab" data-obj-tab="upload" aria-selected="false">Upload Image</button>
+      </div>
+      <span class="badge badge-blue" id="obj-lang-note">80 COCO Objects</span>
+    </div>
+
+    <div class="camera-stage" aria-label="Object detection view">
+      <div class="camera-status-pill">
+        <span class="live-dot" id="obj-live-dot"></span>
+        <span id="obj-status-text">Ready</span>
+      </div>
+      <video id="obj-video" autoplay playsinline muted></video>
+      <img id="obj-preview-img" class="preview-img" alt="Uploaded image for object detection" style="display:none;">
+      <canvas id="obj-overlay" aria-hidden="true"></canvas>
+      <div class="camera-placeholder" id="obj-placeholder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <p style="color:#e0f2fe;margin:0;">Start the webcam or upload an image to run real EfficientDet-Lite0 object detection.</p>
+      </div>
+    </div>
+
+    <div id="obj-webcam-controls" class="row-wrap spacer-top">
+      <button type="button" class="btn btn-primary btn-lg" id="obj-start-btn">Start Camera</button>
+      <button type="button" class="btn btn-danger btn-lg" id="obj-stop-btn" disabled>Stop Camera</button>
+    </div>
+
+    <div id="obj-upload-controls" class="row-wrap spacer-top" style="display:none;">
+      <label for="obj-file-input" class="btn btn-primary btn-lg" style="cursor:pointer;">Choose Image File</label>
+      <input type="file" id="obj-file-input" accept="image/*" class="sr-only">
+      <span class="form-hint">Supports JPG, PNG, WebP (up to 6 MB).</span>
+    </div>
+
+    <div class="grid grid-2 spacer-top">
+      <div class="form-group" style="margin:0;">
+        <label for="obj-threshold">Confidence Threshold: <span id="obj-threshold-val">40%</span></label>
+        <input type="range" id="obj-threshold" min="0.2" max="0.85" step="0.05" value="0.4">
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label for="obj-lang">Voice Output Language</label>
+        <select id="obj-lang">
+          <option value="en-IN">English</option>
+          <option value="ta-IN">Tamil (தமிழ்)</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section class="stack">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Detected Objects</h2>
+        <button type="button" class="btn btn-sm btn-primary" id="obj-speak-btn">Speak Now</button>
+      </div>
+      <p id="obj-summary" class="alert alert-info" role="status" aria-live="polite" style="margin-bottom:0.85rem;">
+        No scan run yet.
+      </p>
+      <label style="display:inline-flex;align-items:center;gap:0.45rem;font-weight:600;cursor:pointer;margin-bottom:0.9rem;">
+        <input type="checkbox" id="obj-auto-speak"> Auto-speak detected objects (every 5s)
+      </label>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Object</th>
+              <th>Confidence</th>
+              <th>Position</th>
+            </tr>
+          </thead>
+          <tbody id="obj-results-body">
+            <tr>
+              <td colspan="3" style="color:var(--text-muted);text-align:center;">Waiting for detection...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% if current_user and history %}
+    <div class="card">
+      <h2 class="card-title">Recent Detection Log</h2>
+      <div class="stack spacer-top">
+        {% for row in history %}
+          <div class="history-item">
+            <div>
+              <strong style="display:block;">{{ row.objects_summary }}</strong>
+              <small style="color:var(--text-muted);">{{ row.source_type|capitalize }} · {{ row.created_at }}</small>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/object_detection.js') }}"></script>
+{% endblock %}

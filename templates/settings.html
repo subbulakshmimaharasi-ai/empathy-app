@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% set active_page = 'settings' %}
+{% block title %}Accessibility Settings{% endblock %}
+{% block page_label %}Accessibility Settings{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Personalize Comfort</span>
+    <h1>Accessibility Settings</h1>
+    <p>Adjust display size, contrast, motion, and speech preferences. Changes apply immediately across all pages.</p>
+  </div>
+</div>
+
+<div class="grid grid-asymmetric">
+  <section class="card">
+    <h2 class="card-title">Display &amp; Interaction</h2>
+
+    <div class="setting-row">
+      <div>
+        <label for="opt-large-text">Large Text Mode</label>
+        <p class="form-hint" style="margin:0;">Increases text and control sizing across the entire application.</p>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="opt-large-text">
+        <span class="switch-slider" aria-hidden="true"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <label for="opt-high-contrast">High Contrast Mode</label>
+        <p class="form-hint" style="margin:0;">Switches to crisp dark background with white and bright yellow high-visibility accents.</p>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="opt-high-contrast">
+        <span class="switch-slider" aria-hidden="true"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <label for="opt-reduced-motion">Reduced Motion</label>
+        <p class="form-hint" style="margin:0;">Disables animations, hover movement, and pulsing rings.</p>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="opt-reduced-motion">
+        <span class="switch-slider" aria-hidden="true"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <label for="opt-readable-font">Extra Readable Spacing</label>
+        <p class="form-hint" style="margin:0;">Adds wider letter, word, and line spacing for easier reading.</p>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="opt-readable-font">
+        <span class="switch-slider" aria-hidden="true"></span>
+      </label>
+    </div>
+
+    <div class="grid grid-2 spacer-top">
+      <div class="form-group">
+        <label for="opt-language">Preferred Speech Language</label>
+        <select id="opt-language">
+          <option value="en-IN">English (India)</option>
+          <option value="en-US">English (US)</option>
+          <option value="ta-IN">Tamil (தமிழ்)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="opt-rate">Default Speech Speed: <span id="opt-rate-val">1.0x</span></label>
+        <input type="range" id="opt-rate" min="0.5" max="1.8" step="0.1" value="1.0">
+      </div>
+    </div>
+
+    <div class="row-wrap spacer-top">
+      <button type="button" class="btn btn-primary" id="save-settings-btn">Save Preferences</button>
+      <button type="button" class="btn btn-ghost" id="reset-settings-btn">Reset to Default</button>
+    </div>
+    {% if not current_user %}
+      <p class="form-hint" style="margin-top:0.75rem;">Preferences are saved in this browser. <a href="{{ url_for('login') }}">Login</a> to also sync them to SQLite.</p>
+    {% endif %}
+  </section>
+
+  <section class="stack">
+    <div class="card">
+      <h2 class="card-title">Live Readability Preview</h2>
+      <p class="spacer-top">EMPATHIX helps people communicate and explore their environment with confidence. This preview updates immediately when you change any setting.</p>
+      <p style="font-weight:600;color:var(--primary-dark);">தமிழ் முன்னோட்டம்: வணக்கம், EMPATHIX அனைவருக்கும் அணுகக்கூடிய தொழில்நுட்பம்.</p>
+      <div class="row-wrap">
+        <button type="button" class="btn btn-sm btn-primary">Primary Button</button>
+        <button type="button" class="btn btn-sm btn-secondary">Secondary Button</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Keyboard Navigation Guide</h2>
+      <ul style="margin:0.65rem 0 0;padding-left:1.2rem;color:var(--text-secondary);">
+        <li><kbd>Tab</kbd> / <kbd>Shift + Tab</kbd>: Move forward or backward between controls.</li>
+        <li><kbd>Enter</kbd> / <kbd>Space</kbd>: Activate focused buttons, switches, or links.</li>
+        <li><kbd>Esc</kbd>: Close any open modal dialog or mobile menu.</li>
+        <li>First <kbd>Tab</kbd> press reveals the <strong>Skip to main content</strong> link.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const fields = {
+    large_text: document.getElementById("opt-large-text"),
+    high_contrast: document.getElementById("opt-high-contrast"),
+    reduced_motion: document.getElementById("opt-reduced-motion"),
+    readable_font: document.getElementById("opt-readable-font"),
+    preferred_language: document.getElementById("opt-language"),
+    tts_rate: document.getElementById("opt-rate"),
+  };
+  const rateVal = document.getElementById("opt-rate-val");
+
+  function syncUI(s) {
+    fields.large_text.checked = Boolean(s.large_text);
+    fields.high_contrast.checked = Boolean(s.high_contrast);
+    fields.reduced_motion.checked = Boolean(s.reduced_motion);
+    fields.readable_font.checked = Boolean(s.readable_font);
+    fields.preferred_language.value = s.preferred_language || "en-IN";
+    fields.tts_rate.value = String(s.tts_rate || 1.0);
+    rateVal.textContent = `${Number(fields.tts_rate.value).toFixed(1)}x`;
+  }
+
+  function readUI() {
+    return {
+      large_text: fields.large_text.checked,
+      high_contrast: fields.high_contrast.checked,
+      reduced_motion: fields.reduced_motion.checked,
+      readable_font: fields.readable_font.checked,
+      preferred_language: fields.preferred_language.value,
+      tts_rate: parseFloat(fields.tts_rate.value) || 1.0,
+    };
+  }
+
+  syncUI(window.EMPATHIX.getSettings());
+
+  ["large_text", "high_contrast", "reduced_motion", "readable_font"].forEach((k) => {
+    fields[k].addEventListener("change", () => window.EMPATHIX.applySettings(readUI()));
+  });
+  fields.tts_rate.addEventListener("input", () => {
+    rateVal.textContent = `${Number(fields.tts_rate.value).toFixed(1)}x`;
+  });
+
+  document.getElementById("save-settings-btn").addEventListener("click", async () => {
+    await window.EMPATHIX.saveSettings(readUI());
+    window.EMPATHIX.showToast("Accessibility preferences saved!", "success");
+  });
+
+  document.getElementById("reset-settings-btn").addEventListener("click", async () => {
+    const defaults = {
+      large_text: false,
+      high_contrast: false,
+      reduced_motion: false,
+      readable_font: false,
+      preferred_language: "en-IN",
+      tts_rate: 1.0,
+    };
+    syncUI(defaults);
+    await window.EMPATHIX.saveSettings(defaults);
+    window.EMPATHIX.showToast("Accessibility preferences reset to default.", "info");
+  });
+});
+</script>
+{% endblock %}

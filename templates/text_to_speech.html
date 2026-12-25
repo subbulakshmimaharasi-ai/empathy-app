@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% set active_page = 'tts' %}
+{% block title %}Text to Speech{% endblock %}
+{% block page_label %}Text to Speech{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">English &amp; Tamil Audio</span>
+    <h1>Text to Speech</h1>
+    <p>Type any message and convert it into clear spoken audio using your browser speech engine or the Flask gTTS backend.</p>
+  </div>
+</div>
+
+<div class="grid grid-asymmetric">
+  <section class="card">
+    <div class="form-group">
+      <label for="tts-text">Enter Text to Speak</label>
+      <textarea id="tts-text" placeholder="Type your message in English or Tamil (தமிழ்)..." style="min-height:180px;"></textarea>
+    </div>
+
+    <div class="row-wrap spacer-bottom">
+      <span class="form-hint" style="font-weight:700;">Quick phrases:</span>
+      <button type="button" class="chip-btn" data-sample-lang="en-IN" data-sample-text="Hello, I need a little assistance please.">Hello (EN)</button>
+      <button type="button" class="chip-btn" data-sample-lang="en-IN" data-sample-text="Thank you very much for your help.">Thank You (EN)</button>
+      <button type="button" class="chip-btn" data-sample-lang="ta-IN" data-sample-text="வணக்கம், எனக்கு சிறிது உதவி தேவை.">வணக்கம் (TA)</button>
+      <button type="button" class="chip-btn" data-sample-lang="ta-IN" data-sample-text="உங்கள் உதவிக்கு மிக்க நன்றி.">நன்றி (TA)</button>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="form-group">
+        <label for="tts-lang">Language</label>
+        <select id="tts-lang">
+          <option value="en-IN">English (India)</option>
+          <option value="en-US">English (US)</option>
+          <option value="ta-IN">Tamil (தமிழ்)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="tts-engine">Speech Engine</label>
+        <select id="tts-engine">
+          <option value="browser">Browser Speech API (Instant / Offline)</option>
+          <option value="gtts">Backend Audio (gTTS · Best for Tamil)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group" id="tts-voice-row">
+      <label for="tts-voice">Browser Voice</label>
+      <select id="tts-voice">
+        <option value="">Loading available voices...</option>
+      </select>
+    </div>
+
+    <div class="alert alert-info" id="tts-voice-notice" style="display:none;" role="status"></div>
+
+    <div class="grid grid-2">
+      <div class="form-group">
+        <label for="tts-rate">Speaking Speed: <span id="tts-rate-val">1.0x</span></label>
+        <input type="range" id="tts-rate" min="0.5" max="1.8" step="0.1" value="1.0">
+      </div>
+      <div class="form-group">
+        <label for="tts-pitch">Voice Pitch: <span id="tts-pitch-val">1.0</span></label>
+        <input type="range" id="tts-pitch" min="0.5" max="1.6" step="0.1" value="1.0">
+      </div>
+    </div>
+
+    <div class="row-wrap spacer-top">
+      <button type="button" class="btn btn-lg btn-primary" id="tts-play-btn">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Play
+      </button>
+      <button type="button" class="btn btn-lg btn-secondary" id="tts-pause-btn" disabled>Pause</button>
+      <button type="button" class="btn btn-lg btn-danger" id="tts-stop-btn" disabled>Stop</button>
+      <span class="badge badge-blue" id="tts-status" role="status" aria-live="polite">Ready</span>
+    </div>
+
+    <audio id="tts-audio" style="display:none;" preload="none"></audio>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">Recent Phrases</h2>
+      {% if not current_user %}
+        <a href="{{ url_for('login') }}" class="btn btn-sm btn-soft">Login to Save</a>
+      {% endif %}
+    </div>
+    <div class="stack" id="tts-history-list">
+      {% if current_user and history %}
+        {% for item in history %}
+          <div class="history-item">
+            <div style="min-width:0;">
+              <strong style="display:block;word-break:break-word;">{{ item.text_content }}</strong>
+              <small style="color:var(--text-muted);">{{ item.language }} · {{ item.created_at }}</small>
+            </div>
+            <button type="button" class="btn btn-sm btn-soft replay-btn" data-text="{{ item.text_content }}" data-lang="{{ item.language }}">Load</button>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="form-hint empty-history">
+          {% if current_user %}
+            Phrases you speak will appear here for quick replay.
+          {% else %}
+            Sign in to save your spoken phrases to SQLite history.
+          {% endif %}
+        </p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/tts.js') }}"></script>
+{% endblock %}

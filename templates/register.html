@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% set public_layout = true %}
+{% block title %}Register{% endblock %}
+
+{% block public_content %}
+<div class="auth-wrapper">
+  <div class="auth-card" style="max-width:540px;">
+    <div class="brand-center">
+      <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="EMPATHIX Logo">
+      <h1>Create Your Account</h1>
+      <p class="form-hint">Join EMPATHIX to personalize accessibility settings and save trusted contacts.</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('register') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="form-group">
+        <label for="reg-name">Full Name</label>
+        <input type="text" id="reg-name" name="full_name" value="{{ form.full_name if form else '' }}" required autocomplete="name" placeholder="e.g., Priya Sharma">
+      </div>
+
+      <div class="form-group">
+        <label for="reg-email">Email Address</label>
+        <input type="email" id="reg-email" name="email" value="{{ form.email if form else '' }}" required autocomplete="email" placeholder="you@example.com">
+      </div>
+
+      <div class="form-group">
+        <label for="reg-focus">Primary Assistance Preference (optional)</label>
+        <select id="reg-focus" name="assistance_focus">
+          <option value="general">General / Exploring All Features</option>
+          <option value="hearing">Hearing Support (Sign Language / Visual Text)</option>
+          <option value="speech">Speech Support (Text to Speech)</option>
+          <option value="visual">Visual Support (Object Detection / Voice Nav)</option>
+        </select>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label for="reg-password">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="reg-password" name="password" required minlength="8" autocomplete="new-password" placeholder="Min. 8 characters">
+            <button type="button" class="password-toggle" data-toggle-password="reg-password" aria-label="Show password" aria-pressed="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-confirm">Confirm Password</label>
+          <input type="password" id="reg-confirm" name="confirm_password" required minlength="8" autocomplete="new-password" placeholder="Re-enter password">
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-lg btn-primary" style="width:100%;margin-top:0.4rem;">Create Account</button>
+    </form>
+
+    <p style="text-align:center;margin-top:1.25rem;margin-bottom:0;" class="form-hint">
+      Already have an account? <a href="{{ url_for('login') }}"><strong>Sign in here</strong></a>
+    </p>
+  </div>
+</div>
+{% endblock %}

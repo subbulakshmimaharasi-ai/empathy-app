@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% set active_page = 'dashboard' %}
+{% block title %}Main Dashboard{% endblock %}
+{% block page_label %}Main Dashboard{% endblock %}
+
+{% block content %}
+<section class="hero-banner">
+  <span class="eyebrow" style="background:rgba(255,255,255,0.2);color:#fff;">Inclusive Assistance Hub</span>
+  <h1>Hello, {{ current_user.full_name }}!</h1>
+  <p>Choose an assistive tool below, use Voice Navigation from the top bar, or customize readability from Accessibility Settings.</p>
+  <div class="row-wrap" style="margin-top:1rem;">
+    <a href="{{ url_for('sign_language') }}" class="btn btn-secondary">Start Sign Language</a>
+    <a href="{{ url_for('emergency') }}" class="btn btn-danger">Emergency Help</a>
+  </div>
+</section>
+
+<!-- Real Activity Stats from SQLite -->
+<section aria-label="Your activity summary" class="grid grid-4 spacer-bottom">
+  <div class="stat-card">
+    <div class="stat-icon tone-blue">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+    </div>
+    <div>
+      <div class="stat-value">{{ stats.sign_sessions }}</div>
+      <div class="stat-label">Saved Sign Texts</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon tone-indigo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+    </div>
+    <div>
+      <div class="stat-value">{{ stats.tts_phrases }}</div>
+      <div class="stat-label">Spoken Phrases</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon tone-teal">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+    </div>
+    <div>
+      <div class="stat-value">{{ stats.detections }}</div>
+      <div class="stat-label">Object Scans</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon tone-red">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </div>
+    <div>
+      <div class="stat-value">{{ stats.contacts }}</div>
+      <div class="stat-label">Trusted Contacts</div>
+    </div>
+  </div>
+</section>
+
+<!-- Required 5 Feature Cards -->
+<section aria-labelledby="features-heading">
+  <div class="page-head" style="margin-bottom:1rem;">
+    <div>
+      <h2 id="features-heading">Assistive Features</h2>
+      <p>Every button opens a working module connected to real AI models and browser APIs.</p>
+    </div>
+  </div>
+
+  <div class="grid grid-features">
+    <article class="feature-card">
+      <div class="feature-icon tone-blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+      </div>
+      <h3>Sign Language Recognition</h3>
+      <p>Use your webcam with MediaPipe to detect predefined hand gestures and convert them into readable text.</p>
+      <a href="{{ url_for('sign_language') }}" class="btn btn-primary">Open Sign Language</a>
+    </article>
+
+    <article class="feature-card">
+      <div class="feature-icon tone-indigo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      </div>
+      <h3>Text to Speech</h3>
+      <p>Type text and convert it into spoken English or Tamil audio with Play, Pause, and Stop controls.</p>
+      <a href="{{ url_for('text_to_speech') }}" class="btn btn-primary">Open Text to Speech</a>
+    </article>
+
+    <article class="feature-card">
+      <div class="feature-icon tone-teal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+      </div>
+      <h3>Object Detection</h3>
+      <p>Identify common everyday objects via webcam or image upload using EfficientDet-Lite0 with voice output.</p>
+      <a href="{{ url_for('object_detection') }}" class="btn btn-primary">Open Object Detection</a>
+    </article>
+
+    <article class="feature-card card-emergency">
+      <div class="feature-icon tone-red">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <h3>Emergency Help</h3>
+      <p>Manage trusted contacts and prepare emergency alerts with mandatory confirmation before sending.</p>
+      <a href="{{ url_for('emergency') }}" class="btn btn-danger">Open Emergency Help</a>
+    </article>
+
+    <article class="feature-card">
+      <div class="feature-icon tone-amber">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+      </div>
+      <h3>Voice Navigation</h3>
+      <p>Navigate supported pages hands-free by speaking commands like “Open Text to Speech” or “Go to Dashboard”.</p>
+      <button type="button" class="btn btn-secondary" data-voice-nav-trigger>Start Voice Navigation</button>
+    </article>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Local secrets & database
+.env
+instance/*.db
+instance/*.db-journal
+instance/.secret_key
+
+# Downloaded pretrained AI models (large binaries fetched automatically or manually)
+models/*.task
+models/*.tflite
+models/*.pt

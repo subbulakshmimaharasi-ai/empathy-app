@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="EMPATHIX logo">
+  <defs>
+    <linearGradient id="empGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0ea5e9"/>
+      <stop offset="55%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="empGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#empGrad)"/>
+  <circle cx="32" cy="32" r="21" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+  <path d="M32 45.5c-0.6 0-1.2-0.2-1.7-0.6-7.6-5.9-12.3-10.7-12.3-16.5 0-4.4 3.4-7.9 7.8-7.9 2.5 0 4.8 1.2 6.2 3.1 1.4-1.9 3.7-3.1 6.2-3.1 4.4 0 7.8 3.5 7.8 7.9 0 5.8-4.7 10.6-12.3 16.5-0.5 0.4-1.1 0.6-1.7 0.6z" fill="url(#empGlow)" opacity="0.96"/>
+  <circle cx="25.5" cy="28.5" r="2.1" fill="#0284c7"/>
+  <circle cx="38.5" cy="28.5" r="2.1" fill="#0284c7"/>
+  <path d="M27.5 34.2c1.2 1.6 2.8 2.4 4.5 2.4s3.3-0.8 4.5-2.4" fill="none" stroke="#0284c7" stroke-width="2.1" stroke-linecap="round"/>
+  <path d="M13 32a19 19 0 0 1 2.2-8.9" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>
+  <path d="M51 32a19 19 0 0 0-2.2-8.9" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>
+</svg>
